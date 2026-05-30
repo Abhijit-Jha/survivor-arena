@@ -1,65 +1,80 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import Link from 'next/link';
+import { useEffect } from 'react';
+import { useMetaStore, useUIStore } from '@/stores/metaStore';
+import { Button } from '@/components/ui/button';
+import { formatNumber, formatTime } from '@/lib/utils';
+import type { DifficultyTier } from '@/config/gameConstants';
+
+const DIFFICULTIES: { id: DifficultyTier; label: string; desc: string }[] = [
+  { id: 'easy', label: 'Easy', desc: 'Forgiving — learn the arena' },
+  { id: 'normal', label: 'Normal', desc: 'Balanced survival run' },
+  { id: 'hard', label: 'Hard', desc: 'Spiraling pressure' },
+  { id: 'nightmare', label: 'Nightmare', desc: 'Absolute chaos' },
+];
+
+export default function HomePage() {
+  const loadAll = useMetaStore((s) => s.loadAll);
+  const loaded = useMetaStore((s) => s.loaded);
+  const meta = useMetaStore((s) => s.meta);
+  const stats = useMetaStore((s) => s.stats);
+  const difficulty = useUIStore((s) => s.difficulty);
+  const setDifficulty = useUIStore((s) => s.setDifficulty);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#1d1d2b] px-4 text-[#f1faee]">
+      <div className="absolute inset-0 overflow-hidden opacity-20">
+        <div className="absolute left-1/4 top-1/4 h-64 w-64 rounded-full bg-[#e63946] blur-[120px]" />
+        <div className="absolute bottom-1/4 right-1/4 h-48 w-48 rounded-full bg-[#f4a261] blur-[100px]" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-lg text-center">
+        <p className="text-sm uppercase tracking-[0.3em] text-[#f4a261]">Arena Survival Roguelite</p>
+        <h1 className="mt-2 font-serif text-5xl font-bold text-[#f1faee] md:text-6xl">Survivor Arena</h1>
+        <p className="mt-4 text-[#a8a8b8]">Start weak. End broken. Survive 20 minutes — if you can.</p>
+
+        {loaded && (
+          <p className="mt-4 text-sm text-[#f4a261]">Glory: {formatNumber(meta.glory)} · Runs: {stats.totalRuns}</p>
+        )}
+
+        <div className="mt-8 grid grid-cols-2 gap-2">
+          {DIFFICULTIES.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => setDifficulty(d.id)}
+              className={`rounded-lg border p-3 text-left transition ${
+                difficulty === d.id
+                  ? 'border-[#e63946] bg-[#e63946]/20'
+                  : 'border-[#2a2a3c] bg-[#2a2a3c] hover:border-[#e63946]/50'
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              <span className="font-bold">{d.label}</span>
+              <span className="mt-1 block text-xs text-[#a8a8b8]">{d.desc}</span>
+            </button>
+          ))}
+        </div>
+
+        <Link href="/play" className="mt-8 block">
+          <Button size="lg" className="w-full text-xl">ENTER ARENA</Button>
+        </Link>
+
+        <div className="mt-4 flex justify-center gap-4 text-sm">
+          <Link href="/glory" className="text-[#a8a8b8] hover:text-[#f4a261]">Glory Forge</Link>
+          <Link href="/stats" className="text-[#a8a8b8] hover:text-[#f4a261]">Statistics</Link>
+        </div>
+
+        {loaded && stats.bestTimeSec > 0 && (
+          <p className="mt-6 text-xs text-[#a8a8b8]">
+            Best survival: {formatTime(stats.bestTimeSec)} · Best kills: {formatNumber(stats.bestKills)}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        )}
+      </div>
+    </main>
   );
 }
